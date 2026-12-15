@@ -69,6 +69,18 @@ if [ -f "$STUB" ]; then
   if grep -q "$NAME\|_STW_CHECK" "$STUB"; then rm -f "$STUB"; say "Removed $STUB"; removed=1
   else say "Left $STUB alone - it isn't from this project"; fi
 fi
+# Put back a file of the same name that was there before the first install, if the
+# installer saved one and it wasn't part of this project.
+BK_ROOT="$CFG/backups/$NAME"
+if [ -d "$BK_ROOT" ]; then
+  FIRST="$(ls -1d "$BK_ROOT"/*/ 2>/dev/null | sort | head -1)"
+  for f in "extended/klipper/screen_tag_write.cfg" "extended/moonraker/$NAME.cfg"; do
+    if [ -n "$FIRST" ] && [ -f "$FIRST$f" ] && ! grep -q "$NAME\\|_STW_CHECK" "$FIRST$f" && [ ! -e "$CFG/$f" ]; then
+      cp -a "$FIRST$f" "$CFG/$f"; say "Restored your original $f from the backup"; removed=1
+    fi
+  done
+  say "Backups kept in $BK_ROOT (delete that folder if you don't need them)"
+fi
 if [ "$removed" = 0 ]; then
   say "Nothing to remove - it isn't installed."
   exit 0

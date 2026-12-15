@@ -20,6 +20,8 @@ curl -fsSL https://raw.githubusercontent.com/aaronzandman/u1-ACE2Pro-tag-write/m
 
 The installer:
 
+- backs up any file it is about to replace to `backups/u1-ace2pro-tag-write/<date-time>/` in the config folder (nothing on a clean first install)
+
 - downloads the latest release into `extended/u1-ace2pro-tag-write/` in the printer's config folder
 - adds a one-line include at `extended/klipper/screen_tag_write.cfg`
 - registers the project with Moonraker's update manager, so new versions show up in **Fluidd/Mainsail > Settings > Software Updates**

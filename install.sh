@@ -5,6 +5,7 @@
 #   uninstall:         curl -fsSL https://raw.githubusercontent.com/aaronzandman/u1-ACE2Pro-tag-write/main/install.sh | bash -s uninstall
 #
 # What it does
+#   - backs up any file it is about to replace to <config>/backups/u1-ace2pro-tag-write/
 #   - downloads the latest release into  <config>/extended/u1-ace2pro-tag-write/
 #   - adds a one-line include at          <config>/extended/klipper/screen_tag_write.cfg
 #   - adds an update entry at             <config>/extended/moonraker/u1-ace2pro-tag-write.cfg
@@ -75,6 +76,21 @@ fi
 
 # --- install / update -------------------------------------------------------------
 command -v unzip >/dev/null || die "unzip not found"
+
+# --- back up anything we are about to replace ---------------------------------------
+# Copies of existing files go to <config>/backups/u1-ace2pro-tag-write/<date-time>/
+# (visible in Fluidd/Mainsail). Nothing is backed up on a clean first install.
+BK_ROOT="$CFG/backups/$NAME"
+BK=""
+backup() {   # backup <path>
+  [ -e "$1" ] || return 0
+  if [ -z "$BK" ]; then BK="$BK_ROOT/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$BK"; fi
+  local rel="${1#$CFG/}"
+  mkdir -p "$BK/$(dirname "$rel")"
+  cp -a "$1" "$BK/$rel"
+}
+backup "$APP"; backup "$STUB"; backup "$UM"
+[ -n "$BK" ] && say "Backed up the existing files to $BK"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -123,6 +139,7 @@ done
 # folder's owner and must be able to replace these files when it updates them.
 OWNER="$(stat -c '%u:%g' "$CFG")"
 chown -R "$OWNER" "$APP" "$STUB" "$UM" 2>/dev/null || true
+[ -d "$BK_ROOT" ] && chown -R "$OWNER" "$CFG/backups" 2>/dev/null || true
 
 restart_services
 say "Done. Change a filament on the U1 screen with a tagged spool in the ACE to try it."
