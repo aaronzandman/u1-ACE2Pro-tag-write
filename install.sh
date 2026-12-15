@@ -116,6 +116,7 @@ done
   echo "channel: stable"
   echo "repo: $REPO"
   echo "path: $APP"
+  echo "is_system_service: False"
 } > "$UM"
 
 restart_services
