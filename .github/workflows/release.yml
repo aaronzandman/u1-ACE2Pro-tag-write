@@ -1,0 +1,30 @@
+name: release
+
+# Push a tag like v1.0.1 to publish a release. Moonraker's update manager on
+# the printer reads the zip attached to the latest release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build zip
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          mkdir -p dist/pkg
+          cp screen_tag_write.cfg dist/pkg/
+          printf '{"project_name": "u1-ACE2Pro-tag-write", "project_owner": "%s", "version": "%s"}\n' \
+            "${GITHUB_REPOSITORY_OWNER}" "$TAG" > dist/pkg/release_info.json
+          (cd dist/pkg && zip -q ../u1-ace2pro-tag-write.zip screen_tag_write.cfg release_info.json)
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/u1-ace2pro-tag-write.zip \
+            --title "$GITHUB_REF_NAME" --generate-notes

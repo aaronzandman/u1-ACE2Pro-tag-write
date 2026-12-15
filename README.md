@@ -12,11 +12,28 @@ Pick the material and colour for a channel on the U1 screen as usual. A few seco
 
 ## Install
 
-1. In Fluidd or Mainsail, open the config files and go to `extended/klipper/`.
-2. Upload `screen_tag_write.cfg` there.
-3. Restart Klipper (`FIRMWARE_RESTART` or the restart button).
+SSH into the printer (paxx12 firmware has SSH on by default: user `root`, password `snapmaker`) and run:
 
-The watcher starts about 10 s after Klipper is ready.
+```bash
+curl -fsSL https://raw.githubusercontent.com/aaronzandman/u1-ACE2Pro-tag-write/main/install.sh | bash
+```
+
+The installer:
+
+- downloads the latest release into `extended/u1-ace2pro-tag-write/` in the printer's config folder
+- adds a one-line include at `extended/klipper/screen_tag_write.cfg`
+- registers the project with Moonraker's update manager, so new versions show up in **Fluidd/Mainsail > Settings > Software Updates**
+- restarts Moonraker, and Klipper too if the printer isn't printing
+
+Everything lives in the config folder, so it survives reboots. Run the same command again to reinstall. After updating from Fluidd/Mainsail, restart Klipper so the new version loads.
+
+**Uninstall:**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/aaronzandman/u1-ACE2Pro-tag-write/main/install.sh | bash -s uninstall
+```
+
+**Manual install (no SSH):** upload `screen_tag_write.cfg` to `extended/klipper/` in Fluidd/Mainsail's config files and restart Klipper. There are no automatic updates this way.
 
 ## How it works
 
@@ -65,3 +82,7 @@ multiACE reports some successful reads as `no tag read`. A read also counts as O
 - The brand is written to the tag, but multiACE and the U1 screen show it as Generic. That comes from the firmware.
 - Only the first ACE (`ACE=0`) is handled.
 - Uninstall: delete the file from `extended/klipper/` and restart Klipper.
+
+## Releasing a new version (maintainer)
+
+Edit `screen_tag_write.cfg`, commit, then push a tag such as `v1.0.1`. A GitHub Action builds `u1-ace2pro-tag-write.zip` and publishes the release, and printers see the update in Fluidd/Mainsail.
