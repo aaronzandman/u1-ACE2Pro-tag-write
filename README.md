@@ -30,8 +30,10 @@ Everything lives in the config folder, so it survives reboots. Run the same comm
 **Uninstall:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/aaronzandman/u1-ACE2Pro-tag-write/main/install.sh | bash -s uninstall
+curl -fsSL https://raw.githubusercontent.com/aaronzandman/u1-ACE2Pro-tag-write/main/uninstall.sh | bash
 ```
+
+It removes the macro, the include file and the update entry, then restarts Moonraker (and Klipper if the printer isn't printing). It also removes a manually uploaded `screen_tag_write.cfg`. `install.sh` with `-s uninstall` still works too.
 
 **Manual install (no SSH):** upload `screen_tag_write.cfg` to `extended/klipper/` in Fluidd/Mainsail's config files and restart Klipper. There are no automatic updates this way.
 
