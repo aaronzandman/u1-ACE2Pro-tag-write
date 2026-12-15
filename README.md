@@ -85,4 +85,4 @@ multiACE reports some successful reads as `no tag read`. A read also counts as O
 
 ## Releasing a new version (maintainer)
 
-Edit `screen_tag_write.cfg`, commit, then push a tag such as `v1.0.1`. A GitHub Action builds `u1-ace2pro-tag-write.zip` and publishes the release, and printers see the update in Fluidd/Mainsail.
+Edit `screen_tag_write.cfg`, bump `VERSION` (for example to `v1.0.1`) and push to `main`. A GitHub Action builds `u1-ace2pro-tag-write.zip` and publishes the release, and printers see the update in Fluidd/Mainsail.

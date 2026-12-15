@@ -1,10 +1,13 @@
 name: release
 
-# Push a tag like v1.0.1 to publish a release. Moonraker's update manager on
-# the printer reads the zip attached to the latest release.
+# Bump VERSION (e.g. v1.0.1) and push to main to publish a release.
+# Moonraker's update manager on the printer reads the zip attached to the
+# latest release.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['VERSION', 'screen_tag_write.cfg']
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -14,17 +17,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build zip
-        run: |
-          TAG="${GITHUB_REF_NAME}"
-          mkdir -p dist/pkg
-          cp screen_tag_write.cfg dist/pkg/
-          printf '{"project_name": "u1-ACE2Pro-tag-write", "project_owner": "%s", "version": "%s"}\n' \
-            "${GITHUB_REPOSITORY_OWNER}" "$TAG" > dist/pkg/release_info.json
-          (cd dist/pkg && zip -q ../u1-ace2pro-tag-write.zip screen_tag_write.cfg release_info.json)
-      - name: Publish release
+      - name: Read version
+        id: v
+        run: echo "tag=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
+      - name: Skip if already released
+        id: chk
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/u1-ace2pro-tag-write.zip \
-            --title "$GITHUB_REF_NAME" --generate-notes
+          if gh release view "${{ steps.v.outputs.tag }}" >/dev/null 2>&1; then
+            echo "exists=1" >> "$GITHUB_OUTPUT"
+            echo "::notice::${{ steps.v.outputs.tag }} already released - bump VERSION to publish"
+          fi
+      - name: Build zip
+        if: steps.chk.outputs.exists != '1'
+        run: |
+          mkdir -p dist/pkg
+          cp screen_tag_write.cfg dist/pkg/
+          printf '{"project_name": "u1-ACE2Pro-tag-write", "project_owner": "%s", "version": "%s"}\n' \
+            "${GITHUB_REPOSITORY_OWNER}" "${{ steps.v.outputs.tag }}" > dist/pkg/release_info.json
+          (cd dist/pkg && zip -q ../u1-ace2pro-tag-write.zip screen_tag_write.cfg release_info.json)
+      - name: Publish release
+        if: steps.chk.outputs.exists != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.v.outputs.tag }}" dist/u1-ace2pro-tag-write.zip \
+            --target "$GITHUB_SHA" --title "${{ steps.v.outputs.tag }}" --generate-notes
