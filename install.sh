@@ -119,6 +119,11 @@ done
   echo "is_system_service: False"
 } > "$UM"
 
+# The installer usually runs as root over SSH, but Moonraker runs as the config
+# folder's owner and must be able to replace these files when it updates them.
+OWNER="$(stat -c '%u:%g' "$CFG")"
+chown -R "$OWNER" "$APP" "$STUB" "$UM" 2>/dev/null || true
+
 restart_services
 say "Done. Change a filament on the U1 screen with a tagged spool in the ACE to try it."
 say "Updates: Fluidd/Mainsail > Settings > Software Updates (then restart Klipper)."
